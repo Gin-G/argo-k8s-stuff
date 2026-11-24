@@ -142,6 +142,13 @@ data:
         originRequest:
           originServerName: hench.nickknows.net
 
+      # hench's budget alerts. Not behind Access: the ntfy phone app cannot
+      # sign in through it; ntfy's own auth (deny-all) guards it instead.
+      - hostname: ntfy.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: ntfy.nickknows.net
+
       - hostname: notebooks.nickknows.net
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
