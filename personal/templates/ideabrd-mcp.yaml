@@ -1,0 +1,24 @@
+{{- if (index .Values "ideabrd-mcp" "enable") }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ideabrd-mcp
+  namespace: argo
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: ideabrd-mcp
+    server: {{ .Values.spec.destination.server }}
+  project: default
+  source:
+    path: chart/
+    repoURL: {{ (index .Values "ideabrd-mcp" "source" "repoURL") }}
+    targetRevision: {{ (index .Values "ideabrd-mcp" "source" "targetRevision") }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+{{- end }}

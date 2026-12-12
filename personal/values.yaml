@@ -89,6 +89,14 @@ ideabrd:
   source:
     repoURL: https://github.com/Gin-G/ideabrd.git
     targetRevision: main
+"ideabrd-mcp":
+  # Read-only MCP server for the IdeaBRD board. Private repo, so SSH like
+  # defs and rts. Secrets in OpenBao: kv/ideabrd-mcp/server (github_token,
+  # jwt_signing_key) and kv/ideabrd-mcp/github (client_id, client_secret).
+  enable: true
+  source:
+    repoURL: git@github.com:Gin-G/IdeaBRD-MCP.git
+    targetRevision: main
 whoyagot:
   enable: true
   source:

@@ -127,6 +127,13 @@ data:
         originRequest:
           originServerName: ideabrd.nickknows.net
 
+      # Not behind Access: claude.ai has to reach it to use it as a connector.
+      # The server's own GitHub sign-in, limited to an allowlist, guards it.
+      - hostname: ideabrd-mcp.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: ideabrd-mcp.nickknows.net
+
       - hostname: tiskit.nickknows.net
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
