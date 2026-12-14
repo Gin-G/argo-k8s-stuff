@@ -166,6 +166,62 @@ data:
         originRequest:
           originServerName: mvderby.nickknows.net
 
+      # --- Moving off the :443 port-forward (2026-12) ------------------------
+      # These still have external-dns targets of the home IP. Routing them here
+      # first is inert until each Ingress's external-dns target is switched to
+      # the cfargotunnel CNAME; once all are switched, close the router's 443
+      # forward so the origin IP no longer answers.
+      - hostname: nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: nickknows.net
+
+      - hostname: www.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: www.nickknows.net
+
+      - hostname: dev.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: dev.nickknows.net
+
+      # fahrtbags-redirect: Traefik middleware redirects these to nickknows.
+      - hostname: fahrtbags.com
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: fahrtbags.com
+
+      - hostname: www.fahrtbags.com
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: www.fahrtbags.com
+
+      - hostname: defs.bet
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: defs.bet
+
+      # Media apps. Their own logins guard them. Cloudflare's free plan caps a
+      # single request body at 100 MB, so very large Immich uploads from
+      # outside the house can fail; at home, split DNS sends these straight to
+      # Traefik and skips Cloudflare entirely (also keeps Jellyfin streaming
+      # local).
+      - hostname: photos.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: photos.nickknows.net
+
+      - hostname: jellyfin.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: jellyfin.nickknows.net
+
+      - hostname: audiobookshelf.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: audiobookshelf.nickknows.net
+
       # --- Infra, behind Cloudflare Access -----------------------------------
       # Same treatment as argocd and openbao: Access authenticates at the edge,
       # so each app's own login is a second factor rather than the only one.
