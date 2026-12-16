@@ -1,0 +1,36 @@
+# Argo CD's SSH access to every private repo under github.com/Gin-G.
+#
+# A repo-creds secret is a credential *template*: Argo uses it for any repo
+# whose URL starts with `url`, so a new private repo (family-tree,
+# IdeaBRD-MCP, ...) needs nothing beyond its Application. Repos that still
+# have their own hand-added entry (DeFS, ratetheslopes) keep using it; a
+# repo-specific entry wins over a template.
+#
+# The key is the one already on the Gin-G GitHub account. Store it once:
+#   bao kv put kv/argocd/github ssh-private-key=@/path/to/private/key
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: github-gin-g-repo-creds
+  namespace: argo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: openbao-k8s-backend
+    kind: ClusterSecretStore
+  target:
+    name: github-gin-g-repo-creds
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels:
+          argocd.argoproj.io/secret-type: repo-creds
+      data:
+        type: git
+        url: git@github.com:Gin-G/
+        sshPrivateKey: "{{ .sshPrivateKey }}"
+  data:
+    - secretKey: sshPrivateKey
+      remoteRef:
+        key: argocd/github
+        property: ssh-private-key
