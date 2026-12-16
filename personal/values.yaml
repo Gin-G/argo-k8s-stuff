@@ -147,3 +147,10 @@ dbtest:
   source:
     repoURL: https://github.com/Gin-G/db-notes
     targetRevision: main
+"family-tree":
+  # Private repo (family.yaml holds research notes naming living relatives),
+  # so SSH like defs, rts and ideabrd-mcp.
+  enable: true
+  source:
+    repoURL: git@github.com:Gin-G/family-tree.git
+    targetRevision: main

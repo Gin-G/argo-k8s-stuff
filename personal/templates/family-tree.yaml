@@ -1,0 +1,24 @@
+{{- if (index .Values "family-tree" "enable") }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: family-tree
+  namespace: argo
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: family-tree
+    server: {{ .Values.spec.destination.server }}
+  project: default
+  source:
+    path: chart/family-tree/
+    repoURL: {{ (index .Values "family-tree" "source" "repoURL") }}
+    targetRevision: {{ (index .Values "family-tree" "source" "targetRevision") }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+{{- end }}
