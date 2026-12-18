@@ -107,6 +107,18 @@ data:
         originRequest:
           originServerName: skitunes-dev.nickknows.net
 
+      # The live SkiTunes site, moved off the Oracle VM (2026-12). Same
+      # Ingress as skitunes.nickknows.net; the app 301s the bare domain to www.
+      - hostname: www.skimoviesongs.com
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: www.skimoviesongs.com
+
+      - hostname: skimoviesongs.com
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: skimoviesongs.com
+
       - hostname: whokan.nickknows.net
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
