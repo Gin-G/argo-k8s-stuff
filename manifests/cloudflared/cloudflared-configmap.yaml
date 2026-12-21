@@ -191,11 +191,6 @@ data:
         originRequest:
           originServerName: www.nickknows.net
 
-      - hostname: dev.nickknows.net
-        service: https://traefik.traefik.svc.cluster.local:443
-        originRequest:
-          originServerName: dev.nickknows.net
-
       # fahrtbags-redirect: Traefik middleware redirects these to nickknows.
       - hostname: fahrtbags.com
         service: https://traefik.traefik.svc.cluster.local:443
