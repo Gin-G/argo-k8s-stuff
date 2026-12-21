@@ -1,0 +1,24 @@
+{{- if (index .Values "propstory" "enable") }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: propstory
+  namespace: argo
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: propstory
+    server: {{ .Values.spec.destination.server }}
+  project: default
+  source:
+    path: deploy/
+    repoURL: {{ (index .Values "propstory" "source" "repoURL") }}
+    targetRevision: {{ (index .Values "propstory" "source" "targetRevision") }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+{{- end }}

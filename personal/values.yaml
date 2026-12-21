@@ -154,3 +154,8 @@ dbtest:
   source:
     repoURL: git@github.com:Gin-G/family-tree.git
     targetRevision: main
+propstory:
+  enable: true
+  source:
+    repoURL: https://github.com/Gin-G/propstory.git
+    targetRevision: main
