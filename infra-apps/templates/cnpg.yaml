@@ -19,6 +19,10 @@ spec:
       values: |
         nodeSelector: 
           kubernetes.io/hostname: "gingmachine"
+        # An operator upgrade restarts every database. Do them one at a time.
+        config:
+          data:
+            CLUSTERS_ROLLOUT_DELAY: "20"
   syncPolicy:
     automated:
       prune: true
