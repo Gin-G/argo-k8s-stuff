@@ -33,10 +33,10 @@ Keep a copy of that key somewhere off the cluster.
 
 ## Restore Immich uploads
 
-Restore the Immich database first, then copy `library`, `upload` and `profile`
-from `/mnt/ssd2/backups/immich-uploads/` back into the `immich-library` volume
-(`/data` in the immich-server pod). Then run Immich's thumbnail and video
-transcoding jobs, because those files are not backed up.
+Restore the Immich database first, then copy everything in
+`/mnt/ssd2/backups/immich-uploads/` back into the `immich-library` volume
+(`/data` in the immich-server pod). Then run Immich's thumbnail job, because
+thumbnails are not backed up.
 
 ## Mirror
 

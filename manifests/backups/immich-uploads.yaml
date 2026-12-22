@@ -9,8 +9,9 @@ metadata:
 data:
   backup.sh: |
     #!/bin/sh
-    # Copies new and changed uploads to ssd2. Never deletes. Thumbnails and
-    # encoded videos are skipped because Immich can rebuild them.
+    # Copies new and changed uploads to ssd2. Never deletes. Thumbnails are
+    # skipped because Immich can rebuild them. encoded-video is kept because it
+    # also holds the only video files for some library items (motion photos).
     set -eu
     umask 077
     SRC=${SRC:-/data}
@@ -21,7 +22,7 @@ data:
     mkdir -p "$OUT"
     rsync -rlt --stats \
       --backup --backup-dir="$DISK/backups/immich-uploads-replaced/$(date +%F)" \
-      "$SRC/library" "$SRC/upload" "$SRC/profile" "$OUT/"
+      "$SRC/library" "$SRC/upload" "$SRC/profile" "$SRC/encoded-video" "$OUT/"
 ---
 apiVersion: batch/v1
 kind: CronJob
