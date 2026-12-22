@@ -92,6 +92,12 @@ data:
         originRequest:
           originServerName: www.ratetheslopes.com
 
+      # Bare domain: Traefik 301s it to www (rts-helm/templates/apex-redirect.yaml).
+      - hostname: ratetheslopes.com
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: ratetheslopes.com
+
       - hostname: nfl-api.nickknows.net
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
