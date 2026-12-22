@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-scripts
+  namespace: backups
+data:
+  db-backup.sh: |
+    #!/bin/bash
+    # Dumps each database from inside its own primary pod, so the pg_dump version
+    # always matches the server and no passwords are needed.
+    # pipefail is on, so no 'grep -q' at the end of pipes: it exits early and the
+    # whole pipe then counts as failed.
+    set -uo pipefail
+    umask 077
+    DISK=${DISK:-/ssd2}
+    KEEP=${KEEP:-3}
+    # If ssd2 is not mounted this would fill the system disk instead.
+    [ -d "$DISK/lost+found" ] || { echo "ssd2 is not mounted, stopping"; exit 1; }
+    OUT=$DISK/backups/$(date +%F)
+    mkdir -p "$OUT" || exit 1
+    failed=0
+
+    dump_pg() {
+      local ns=$1 cluster=$2 db=$3 pod f
+      f=$OUT/$ns.sql.gz
+      pod=$(kubectl -n "$ns" get pod -l "cnpg.io/cluster=$cluster,cnpg.io/instanceRole=primary" -o name)
+      # The closing marker is checked because a cut-off stream can look successful.
+      if [ -n "$pod" ] \
+         && kubectl -n "$ns" exec -c postgres "$pod" -- \
+              bash -c 'set -o pipefail; pg_dump --clean --if-exists "$1" | gzip' _ "$db" >"$f.partial" \
+         && gzip -t "$f.partial" \
+         && gzip -dc "$f.partial" | tail -n 12 | grep 'PostgreSQL database dump complete' >/dev/null; then
+        mv "$f.partial" "$f"; echo "ok      $ns ($(du -h "$f" | cut -f1))"
+      else
+        rm -f "$f.partial"; echo "FAILED  $ns"; failed=1
+      fi
+    }
+
+    dump_pg defs-svelte defs-dev-db     defs-dev-db
+    dump_pg hench       hench-cnpg      hench
+    dump_pg immich      immich-database immich
+    dump_pg rts         rts-db          rts-db
+    dump_pg sharp-edge  sharp-edge-cnpg sharpedge
+    dump_pg skitunes    skitunes-pgdb   skitunes
+    dump_pg whokan      whogres         whokan-db
+    dump_pg whoyagot    whoyagot-db     whoyagot-db
+
+    # OpenBao's files are encrypted on disk and stay encrypted here.
+    f=$OUT/openbao.tar.gz
+    if kubectl -n openbao exec -c openbao openbao-0 -- tar czf - -C /openbao data >"$f.partial" \
+       && tar tzf "$f.partial" | grep '^data/core/' >/dev/null; then
+      mv "$f.partial" "$f"; echo "ok      openbao ($(du -h "$f" | cut -f1))"
+    else
+      rm -f "$f.partial"; echo "FAILED  openbao"; failed=1
+    fi
+
+    # Only drop old days after a fully good run, so failures never use up the
+    # last good copies.
+    [ $failed = 0 ] || { echo "Some backups failed; old ones kept"; exit 1; }
+    ls -1d "$DISK"/backups/20??-??-?? | sort -r | tail -n +$((KEEP + 1)) | while read -r d; do
+      echo "removing $d"; rm -rf "$d"
+    done
+  mirror.sh: |
+    #!/bin/sh
+    # Copies new and changed files from ssd1 to ssd2. Never deletes. When a file
+    # changed, the old version goes to .replaced/<date> on ssd2.
+    set -eu
+    SRC=${SRC:-/ssd1}
+    DST=${DST:-/ssd2}
+    for d in "$SRC" "$DST"; do
+      [ -d "$d/lost+found" ] || { echo "$d is not mounted, stopping"; exit 1; }
+    done
+    rsync -rlt --stats \
+      --exclude=/timeshift --exclude=/lost+found --exclude='/.Trash-*' \
+      --exclude=/backups --exclude=/db-archive --exclude=/.replaced \
+      --backup --backup-dir="$DST/.replaced/$(date +%F)" \
+      "$SRC/" "$DST/"

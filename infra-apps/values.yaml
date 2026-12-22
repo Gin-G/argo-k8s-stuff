@@ -10,6 +10,10 @@ spec:
 "argo-rollouts":
   enable: true
   targetRevision: 2.40.5
+backups:
+  # Nightly database dumps and the ssd1 -> ssd2 mirror, both on gingmachine.
+  # Plain manifests. See manifests/backups/README.md.
+  enable: true
 "cert-manager":
   enable: true
   targetRevision: 1.20.2

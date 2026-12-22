@@ -1,0 +1,97 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: backups
+spec:
+  schedule: "30 2 * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          serviceAccountName: db-backup
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: gingmachine
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000   # gin-g, who owns /mnt/ssd2
+            runAsGroup: 1000
+            fsGroup: 1000
+          containers:
+            - name: db-backup
+              image: alpine/k8s:1.31.6
+              command: ["bash", "/scripts/db-backup.sh"]
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: TZ
+                  value: America/Denver
+                - name: KEEP
+                  value: "3"
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {memory: 512Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts}
+                - {name: ssd2, mountPath: /ssd2}
+          volumes:
+            - name: scripts
+              configMap: {name: backup-scripts}
+            - name: ssd2
+              hostPath: {path: /mnt/ssd2, type: Directory}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ssd-mirror
+  namespace: backups
+spec:
+  schedule: "30 3 * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 21600
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: gingmachine
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: mirror
+              image: instrumentisto/rsync-ssh:alpine3.23-r3
+              command: ["sh", "/scripts/mirror.sh"]
+              env:
+                - name: TZ
+                  value: America/Denver
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: "2", memory: 1Gi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts}
+                - {name: ssd1, mountPath: /ssd1, readOnly: true}
+                - {name: ssd2, mountPath: /ssd2}
+          volumes:
+            - name: scripts
+              configMap: {name: backup-scripts}
+            - name: ssd1
+              hostPath: {path: /mnt/ssd1, type: Directory}
+            - name: ssd2
+              hostPath: {path: /mnt/ssd2, type: Directory}

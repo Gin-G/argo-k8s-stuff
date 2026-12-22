@@ -1,0 +1,145 @@
+# Lets the backup job run pg_dump (or tar, for OpenBao) inside the pods it backs
+# up, and nothing outside these namespaces.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: db-backup
+  namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: db-backup-exec
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: defs-svelte
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: hench
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: immich
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: openbao
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: rts
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: sharp-edge
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: skitunes
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: whokan
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: whoyagot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
