@@ -194,8 +194,10 @@ livenessProbe:
   initialDelaySeconds: 10
   tcpSocket: null
   # successThreshold: 1
-  # failureThreshold: 3
-  # timeoutSeconds: 1
+  # Chart 2.7.0 ignores startupProbe above, so this has to cover the start too.
+  # Starting took 37 seconds on 2026-12-22 and the default killed it at about 40.
+  failureThreshold: 18
+  timeoutSeconds: 5
   # periodSeconds: 10
 
 # -- Configure readiness probe for Jellyfin.
