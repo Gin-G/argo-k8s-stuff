@@ -105,6 +105,7 @@ configuration:
     - 127.0.0.1
     - 192.168.5.120
     - 192.168.4.57
+    - 192.168.4.45
   # chart's default templateConfig, plus Nest clip archiving:
   # the Nest integration caches event clips in /config/.cache/nest/event_media
   # but prunes them at its own storage limits, so we copy new clips to the
