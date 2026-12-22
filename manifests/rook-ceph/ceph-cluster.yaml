@@ -23,7 +23,10 @@ spec:
     nodes:
       - name: gingmachine
         devices:
-          - name: "/dev/sde"
+          # Ceph's only disk. A permanent ID, because sdX letters can change on
+          # reboot. This one disk also shows up a second time under another
+          # letter (sdb on 2026-12-22): that is not a spare, never wipe it.
+          - name: "/dev/disk/by-id/wwn-0x50011731007f0848"
   healthCheck:
     daemonHealth:
       mon:
