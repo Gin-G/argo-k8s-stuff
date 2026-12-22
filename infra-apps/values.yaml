@@ -52,8 +52,9 @@ openbao:
   # policy and the external-secrets role are all in place. Flip back to true to
   # re-run - the script is idempotent. See manifests/openbao-bootstrap/README.md.
   enable: false
-  # Namespace the Job runs in - must already contain the openbao-credentials
-  # secret whose OPENBAO_TOKEN can write sys/policy and auth/.
+  # Namespace the Job runs in. Before enabling, create an openbao-credentials
+  # secret there whose OPENBAO_TOKEN can write sys/policy and auth/, and delete
+  # it again afterwards. No namespace holds one permanently.
   namespace: nickknows
 prometheus:
   enable: true

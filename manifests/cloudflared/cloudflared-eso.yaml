@@ -7,9 +7,7 @@
 #
 # Uses the ClusterSecretStore rather than a namespaced SecretStore: that one
 # authenticates to OpenBao with a Kubernetes ServiceAccount, so a brand new
-# namespace works immediately. The older namespaced pattern needs an
-# `openbao-credentials` token Secret copied in by hand first, which would have
-# to exist before this ever synced.
+# namespace works immediately, with no token Secret to copy in first.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:

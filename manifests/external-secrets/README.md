@@ -7,19 +7,9 @@ the **Kubernetes auth method** instead of a static token.
 
 ## Why
 
-The per-namespace pattern (`manifests/<app>/secretstore.yaml`) requires, for
-every new namespace:
-
-1. Create an OpenBao token by hand.
-2. `kubectl create secret generic openbao-credentials --from-literal=OPENBAO_TOKEN=...`
-   in the new namespace.
-3. Commit a `SecretStore` that points at that secret.
-
-That is three manual steps per app, and the tokens never rotate.
-
-It is named `openbao-k8s-backend` rather than `openbao-backend` so it runs
-alongside the existing token-based stores instead of replacing them - apps move
-over one at a time, on your schedule.
+Every app used to need its own OpenBao token, copied by hand into an
+`openbao-credentials` secret in its namespace, plus a `SecretStore` pointing at
+it. Those tokens never rotated. All apps moved off that in December 2026.
 
 With this `ClusterSecretStore`, adding a new app is **one file** - the
 `ExternalSecret` itself. No token, no namespace secret, no `SecretStore`.
@@ -74,19 +64,6 @@ spec:
         property: token
 ```
 
-## Migrating an existing app
-
-The existing per-namespace `SecretStore`s still work and are untouched. To move
-an app over:
-
-1. In the app's `ExternalSecret`, change `secretStoreRef` from
-   `name: openbao-backend` / `kind: SecretStore` to
-   `name: openbao-k8s-backend` / `kind: ClusterSecretStore`.
-2. Confirm the secret still materialises:
-   `kubectl get externalsecret -n <ns>` should report `SecretSynced`.
-3. Delete the app's `manifests/<app>/*secretstore.yaml` and the manual
-   `openbao-credentials` secret in that namespace.
-
 ## Scoping
 
 `ClusterSecretStore` is cluster-wide: with the policy above, any namespace that
@@ -110,7 +87,7 @@ than a static token, e.g.:
 apiVersion: external-secrets.io/v1
 kind: SecretStore
 metadata:
-  name: openbao-backend
+  name: my-app-openbao
   namespace: my-app
 spec:
   provider:

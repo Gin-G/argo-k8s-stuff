@@ -20,15 +20,9 @@ its own namespace:
 | Key | `OPENBAO_TOKEN` |
 | Namespace | whatever `openbao-bootstrap.namespace` is set to in `infra-apps/values.yaml` |
 
-That is the same name and key already used by the per-namespace SecretStores, so
-**point `namespace` at a namespace that already holds one**. It is currently set
-to `nickknows`, whose token has the write access described below. Nothing needs
-to be created by hand.
-
-The catch: that token must be allowed to write `sys/policy/*` and `auth/*`. The
-tokens handed to the SecretStores may be read-only. If the Job fails with a
-403, the token is too narrow - either widen it or run the script from a machine
-with cluster access instead.
+No namespace holds this secret permanently. Create it just before running the
+Job, using a token allowed to write `sys/policy/*` and `auth/*`, and delete it
+afterwards. If the Job fails with a 403, the token is too narrow.
 
 ## Running it
 
@@ -37,7 +31,7 @@ with cluster access instead.
    ```yaml
    "openbao-bootstrap":
      enable: true
-     namespace: nickknows   # or any namespace holding openbao-credentials
+     namespace: nickknows   # wherever you created openbao-credentials
    ```
 
 2. Commit and push. Argo creates the `openbao-bootstrap` Application, which runs
