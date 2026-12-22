@@ -63,7 +63,7 @@ promtail:
   targetRevision: 6.16.6
 rook-ceph:
   enable: true
-  targetRevision: v1.19.0
+  targetRevision: v1.19.12
 traefik:
   enable: true
   targetRevision: 39.0.8
