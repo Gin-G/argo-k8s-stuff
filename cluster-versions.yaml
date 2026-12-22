@@ -1,0 +1,12 @@
+# What the cluster itself runs. Nothing installs from this file. It is here so
+# Renovate opens a pull request when a newer version is out. Do the upgrade by
+# hand first, then merge the pull request to record it.
+
+# sudo bash ~/k3s-step.sh VERSION on gingmachine, then gingworker, then ging-laptop.
+# Go one minor version at a time, and check that Cilium supports it first.
+# renovate: datasource=github-releases depName=k3s-io/k3s
+k3s: v1.35.12+k3s1
+
+# helm upgrade, with every node checked afterwards.
+# renovate: datasource=helm depName=cilium registryUrl=https://helm.cilium.io
+cilium: 1.19.12

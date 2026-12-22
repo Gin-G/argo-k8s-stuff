@@ -1,0 +1,91 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":disableRateLimiting"],
+  // Everything on main deploys to the cluster, so nothing merges itself.
+  automerge: false,
+  // Skip releases from the last week, so somebody else finds the bad ones.
+  minimumReleaseAge: "7 days",
+  prConcurrentLimit: 6,
+  separateMinorPatch: false,
+  labels: ["update"],
+  enabledManagers: ["custom.regex", "kubernetes", "github-actions"],
+  kubernetes: { managerFilePatterns: ["/^manifests/.+\\.yaml$/"] },
+  ignorePaths: ["helm-charts/**", "manifests/openbao-bootstrap/**"],
+  customManagers: [
+    {
+      // Versions with a "# renovate:" comment on the line above.
+      customType: "regex",
+      managerFilePatterns: ["/^infra-apps/values\\.yaml$/", "/^cluster-versions\\.yaml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?\\n\\s*[\\w-]+: (?<currentValue>[^\\s#]+)",
+      ],
+    },
+    {
+      // Charts in personal/values.yaml, where the app and the chart share a name.
+      customType: "regex",
+      managerFilePatterns: ["/^personal/values\\.yaml$/"],
+      matchStrings: [
+        "(?:^|\\n)\"?(?<depName>[a-z][a-z-]*)\"?:\\n  enable: true\\n  source: *\\n    repoURL: (?<registryUrl>https?://\\S+)\\n    targetRevision: (?<currentValue>v?\\d+\\.\\d+\\.\\d+)",
+      ],
+      datasourceTemplate: "helm",
+    },
+    {
+      // Immich's chart.
+      customType: "regex",
+      managerFilePatterns: ["/^personal/values\\.yaml$/"],
+      matchStrings: ["\\nimmich:\\n  enable: true\\n  targetRevision: \"(?<currentValue>[\\d.]+)\""],
+      depNameTemplate: "ghcr.io/immich-app/immich-charts/immich",
+      datasourceTemplate: "docker",
+    },
+    {
+      // Immich's own version, separate from its chart.
+      customType: "regex",
+      managerFilePatterns: ["/^values/immich-values\\.yaml$/"],
+      matchStrings: ["tag: (?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      depNameTemplate: "ghcr.io/immich-app/immich-server",
+      datasourceTemplate: "docker",
+    },
+  ],
+  packageRules: [
+    {
+      // API versions inside manifests are not releases to upgrade to.
+      matchDatasources: ["kubernetes-api"],
+      enabled: false,
+    },
+    {
+      // kubectl for the backup jobs. Keep it level with the cluster's Kubernetes.
+      matchPackageNames: ["alpine/k8s"],
+      allowedVersions: "<1.37",
+    },
+    {
+      matchPackageNames: ["instrumentisto/rsync-ssh"],
+      versioning: "regex:^alpine(?<major>\\d+)\\.(?<minor>\\d+)-r(?<patch>\\d+)$",
+    },
+    {
+      // These two have to match each other.
+      matchPackageNames: ["rook-ceph", "ceph-csi-drivers"],
+      groupName: "rook",
+      prBodyNotes: ["Go one minor version at a time. The CSI driver image is pinned to 3.17.1 because newer ones crash on gingmachine's CPU."],
+    },
+    {
+      matchPackageNames: ["quay.io/ceph/ceph"],
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$",
+      groupName: "ceph",
+    },
+    {
+      // Raise the limit once the Cilium version in use supports a newer Kubernetes.
+      matchPackageNames: ["k3s-io/k3s"],
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$",
+      allowedVersions: "/^v1\\.3[0-6]\\./",
+      prBodyNotes: ["Merging this does not upgrade anything. Run `~/k3s-step.sh` on each machine first."],
+    },
+    {
+      matchPackageNames: ["cilium"],
+      prBodyNotes: ["Merging this does not upgrade anything. Upgrade Cilium by hand first."],
+    },
+    {
+      matchPackageNames: ["cloudnative-pg"],
+      prBodyNotes: ["Restarts every database, one at a time."],
+    },
+  ],
+}

@@ -6,9 +6,11 @@ spec:
     targetRevision: main
 "argo-cd":
   enable: true
+  # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
   targetRevision: 9.3.7
 "argo-rollouts":
   enable: true
+  # renovate: datasource=helm depName=argo-rollouts registryUrl=https://argoproj.github.io/argo-helm
   targetRevision: 2.40.5
 backups:
   # Nightly database dumps and the ssd1 -> ssd2 mirror, both on gingmachine.
@@ -16,6 +18,7 @@ backups:
   enable: true
 "cert-manager":
   enable: true
+  # renovate: datasource=helm depName=cert-manager registryUrl=https://charts.jetstack.io
   targetRevision: 1.20.2
 cloudflared:
   # Plain manifests, so no chart version to track.
@@ -25,26 +28,32 @@ cloudflared:
   enable: true
 cnpg:
   enable: true
+  # renovate: datasource=helm depName=cloudnative-pg registryUrl=https://cloudnative-pg.github.io/charts
   targetRevision: 0.29.2
 "external-secrets":
   enable: true
+  # renovate: datasource=helm depName=external-secrets registryUrl=https://charts.external-secrets.io
   targetRevision: 1.3.1
 externaldns:
   enable: true
+  # renovate: datasource=helm depName=external-dns registryUrl=https://kubernetes-sigs.github.io/external-dns
   targetRevision: 1.20.0
 gateway-api:
   enable: false
 homepage:
   enable: true
+  # renovate: datasource=docker depName=ghcr.io/m0nsterrr/helm-charts/homepage
   targetRevision: 4.6.0
 lgtm:
   enable: true
+  # renovate: datasource=helm depName=lgtm-distributed registryUrl=https://grafana.github.io/helm-charts
   targetRevision: 3.0.1
 nginx:
   enable: false
   targetRevision: 4.14.2
 openbao:
   enable: true
+  # renovate: datasource=helm depName=openbao registryUrl=https://openbao.github.io/openbao-helm
   targetRevision: 0.25.6
 "openbao-bootstrap":
   # One-shot Job that configures the Kubernetes auth method in OpenBao.
@@ -58,15 +67,20 @@ openbao:
   namespace: nickknows
 prometheus:
   enable: true
+  # renovate: datasource=helm depName=kube-prometheus-stack registryUrl=https://prometheus-community.github.io/helm-charts
   targetRevision: 81.3.1
 promtail:
+  # renovate: datasource=helm depName=promtail registryUrl=https://grafana.github.io/helm-charts
   targetRevision: 6.16.6
 rook-ceph:
   enable: true
+  # renovate: datasource=helm depName=rook-ceph registryUrl=https://charts.rook.io/release
   targetRevision: v1.21.5
+  # renovate: datasource=helm depName=ceph-csi-drivers registryUrl=https://ceph.github.io/ceph-csi-operator
   csiDriversRevision: 1.1.1   # must match the ceph-csi-operator version in the rook-ceph chart
 traefik:
   enable: true
+  # renovate: datasource=helm depName=traefik registryUrl=https://traefik.github.io/charts
   targetRevision: 39.0.8
 "argo-workflows":
   enable: false
@@ -82,7 +96,9 @@ harbor:
   targetRevision: 1.16.0
 nvidia:
   enable: true
+  # renovate: datasource=helm depName=nvidia-device-plugin registryUrl=https://nvidia.github.io/k8s-device-plugin
   targetRevision: 0.18.2
+  # renovate: datasource=helm depName=gpu-operator registryUrl=https://helm.ngc.nvidia.com/nvidia
   operatorRevision: v25.10.1
 rancher:
   enable: false
