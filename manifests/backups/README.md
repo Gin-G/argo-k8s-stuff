@@ -4,10 +4,11 @@ Two nightly jobs on gingmachine (Mountain time):
 
 | Job | When | What |
 |---|---|---|
-| `db-backup` | 2:30 AM | Dumps eight app databases and OpenBao to `/mnt/ssd2/backups/<date>/`, keeps 3 days |
+| `db-backup` | 2:30 AM | Dumps nine app databases and OpenBao to `/mnt/ssd2/backups/<date>/`, keeps 3 days |
 | `ssd-mirror` | 3:30 AM | Copies new and changed files from `/mnt/ssd1` to `/mnt/ssd2`, never deletes |
 
-Not backed up: `nfl-api` (can be rebuilt) and `ideabrd` (kept in Git).
+Not backed up: `nfl-api` (can be rebuilt). `ideabrd` can go once it no longer
+uses Postgres.
 
 Both copies are inside gingmachine: they cover a dead disk or a bad change, not
 losing the whole machine.

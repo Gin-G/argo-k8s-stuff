@@ -38,6 +38,7 @@ data:
 
     dump_pg defs-svelte defs-dev-db     defs-dev-db
     dump_pg hench       hench-cnpg      hench
+    dump_pg ideabrd     ideabrd-db      ideabrd
     dump_pg immich      immich-database immich
     dump_pg rts         rts-db          rts-db
     dump_pg sharp-edge  sharp-edge-cnpg sharpedge
