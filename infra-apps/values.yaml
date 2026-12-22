@@ -63,7 +63,8 @@ promtail:
   targetRevision: 6.16.6
 rook-ceph:
   enable: true
-  targetRevision: v1.19.12
+  targetRevision: v1.20.11
+  csiDriversRevision: 1.0.4   # must match the ceph-csi-operator version in the rook-ceph chart
 traefik:
   enable: true
   targetRevision: 39.0.8
