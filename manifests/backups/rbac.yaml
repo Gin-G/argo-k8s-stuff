@@ -1,4 +1,4 @@
-# Lets the backup job run pg_dump (or tar, for OpenBao) inside the pods it backs
+# Lets the backup jobs run pg_dump or tar inside the pods they back
 # up, and nothing outside these namespaces.
 apiVersion: v1
 kind: ServiceAccount
@@ -149,6 +149,76 @@ kind: RoleBinding
 metadata:
   name: db-backup-exec
   namespace: whoyagot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: audiobookshelf
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: home-assistant
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: jellyfin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: mvderby
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: db-backup-exec
+subjects:
+  - kind: ServiceAccount
+    name: db-backup
+    namespace: backups
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: db-backup-exec
+  namespace: nickknows
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole

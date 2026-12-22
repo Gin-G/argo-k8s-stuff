@@ -1,0 +1,166 @@
+# App settings and uploads that live only on the single Ceph disk. Runs inside
+# the same nightly window as db-backup and uses its service account.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-files-backup
+  namespace: backups
+data:
+  app-files.sh: |
+    #!/bin/bash
+    # Reads files out of the running pods, because their volumes can only be
+    # mounted on the node the app is on.
+    set -uo pipefail
+    umask 077
+    export LC_ALL=C
+    DISK=${DISK:-/ssd2}
+    [ -d "$DISK/lost+found" ] || { echo "ssd2 is not mounted, stopping"; exit 1; }
+    # db-backup removes old dated folders, so these archives follow its rule.
+    OUT=$DISK/backups/$(date +%F)
+    KEEPERS=$DISK/backups/app-files
+    mkdir -p "$OUT" "$KEEPERS" || exit 1
+    failed=0
+
+    find_pod() {
+      kubectl -n "$1" get pod -l "$2" --field-selector=status.phase=Running -o name | head -n 1
+    }
+
+    # SQLite files are copied while the app runs, so check that each one opens
+    # and is intact. A bad copy is retried.
+    sqlite_ok() {
+      python3 - "$1" <<'PY'
+    import pathlib, sqlite3, sys
+    bad = 0
+    for p in pathlib.Path(sys.argv[1]).rglob("*"):
+        if not p.is_file():
+            continue
+        with p.open("rb") as f:
+            if f.read(16) != b"SQLite format 3\0":
+                continue
+        try:
+            result = sqlite3.connect(p).execute("pragma integrity_check").fetchone()[0]
+        except sqlite3.Error as e:
+            result = str(e)
+        if result != "ok":
+            print(f"  {p.name}: {result}")
+            bad = 1
+    sys.exit(bad)
+    PY
+    }
+
+    # archive <name> <namespace> <label> <dir> [tar excludes...]
+    archive() {
+      local name=$1 ns=$2 label=$3 dir=$4 pod f try rc check
+      shift 4
+      f=$OUT/files-$name.tar.gz
+      pod=$(find_pod "$ns" "$label")
+      [ -n "$pod" ] || { echo "FAILED  $name (no running pod)"; failed=1; return; }
+      for try in 1 2 3; do
+        kubectl -n "$ns" exec "$pod" -- tar czf - -C "$dir" --exclude=./lost+found "$@" . >"$f.partial"
+        rc=$?
+        check=$(mktemp -d)
+        # GNU tar exits 1 when a file changed while it was read; the checks
+        # below decide whether the copy is usable.
+        if [ $rc -le 1 ] && tar xzf "$f.partial" -C "$check" && [ -n "$(ls -A "$check")" ] && sqlite_ok "$check"; then
+          rm -rf "$check"
+          mv "$f.partial" "$f"; echo "ok      $name ($(du -h "$f" | cut -f1))"
+          return
+        fi
+        rm -rf "$check"; echo "retry   $name (attempt $try)"; sleep 10
+      done
+      rm -f "$f.partial"; echo "FAILED  $name"; failed=1
+    }
+
+    list_files() { find . -type f ! -path './lost+found/*' -exec stat -c '%s %Y %n' {} + | sort; }
+
+    # Bigger folders: fetch only new and changed files. Never deletes.
+    # sync_dir <name> <namespace> <label> <dir>
+    sync_dir() {
+      local name=$1 ns=$2 label=$3 dir=$4 pod dst n
+      dst=$KEEPERS/$name
+      pod=$(find_pod "$ns" "$label")
+      [ -n "$pod" ] || { echo "FAILED  $name (no running pod)"; failed=1; return; }
+      mkdir -p "$dst"
+      if ! kubectl -n "$ns" exec "$pod" -- sh -c \
+           'cd "$1" && find . -type f ! -path "./lost+found/*" -exec stat -c "%s %Y %n" {} +' _ "$dir" \
+           | sort >/tmp/remote; then
+        echo "FAILED  $name (could not list files)"; failed=1; return
+      fi
+      (cd "$dst" && list_files) >/tmp/local
+      comm -13 /tmp/local /tmp/remote | cut -d' ' -f3- >/tmp/wanted
+      n=$(wc -l </tmp/wanted)
+      if [ "$n" -gt 0 ]; then
+        kubectl -n "$ns" exec -i "$pod" -- tar cf - -C "$dir" -T - </tmp/wanted | tar xf - -C "$dst"
+        (cd "$dst" && list_files) >/tmp/local
+        if [ -n "$(comm -13 /tmp/local /tmp/remote)" ]; then
+          echo "FAILED  $name (some files missing or still changing)"; failed=1; return
+        fi
+      fi
+      echo "ok      $name ($n new or changed, $(du -sh "$dst" | cut -f1) total)"
+    }
+
+    archive home-assistant home-assistant app.kubernetes.io/name=home-assistant /config --exclude=./.cache
+    archive matter         home-assistant app=matter-server                     /data
+    archive audiobookshelf-config   audiobookshelf app.kubernetes.io/name=audiobookshelf /config
+    archive audiobookshelf-metadata audiobookshelf app.kubernetes.io/name=audiobookshelf /metadata \
+      --exclude=./tmp --exclude=./cache --exclude=./streams
+    # Jellyfin downloads its artwork (metadata/) again by itself.
+    archive jellyfin jellyfin app.kubernetes.io/name=jellyfin /config --exclude=./metadata --exclude=./log
+    archive mvderby  mvderby  app=mvderby    /data
+    archive ntfy     hench    app=hench-ntfy /var/lib/ntfy
+
+    sync_dir audiobookshelf-library audiobookshelf app.kubernetes.io/name=audiobookshelf /library
+    sync_dir nickknows-images nickknows app=nickknows /NickKnows/app/nickknows/static/images
+    sync_dir nickknows-data   nickknows app=nickknows /NickKnows/app/nickknows/nfl/data
+    sync_dir foreal-packs     rts       app=ratetheslopes-backend /data/foreal-packs
+
+    exit $failed
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: app-files-backup
+  namespace: backups
+spec:
+  schedule: "45 2 * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      template:
+        spec:
+          serviceAccountName: db-backup
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: gingmachine
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000   # gin-g, who owns /mnt/ssd2
+            runAsGroup: 1000
+            fsGroup: 1000
+          containers:
+            - name: app-files
+              image: alpine/k8s:1.31.6
+              command: ["bash", "/scripts/app-files.sh"]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: TZ, value: America/Denver}
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {memory: 1Gi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts}
+                - {name: ssd2, mountPath: /ssd2}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: scripts
+              configMap: {name: app-files-backup}
+            - name: ssd2
+              hostPath: {path: /mnt/ssd2, type: Directory}
+            - name: tmp
+              emptyDir: {sizeLimit: 5Gi}

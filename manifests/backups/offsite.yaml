@@ -1,0 +1,121 @@
+# Copies everything worth keeping on gingmachine's ssd2 to gingworker, so losing
+# gingmachine does not lose the data. gingworker pulls with an SSH key that
+# gingmachine limits to reading /mnt/ssd2 (rrsync -ro in authorized_keys).
+# The private key is only on gingworker, in ~gin-g/.config/gingmachine-backup.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gingworker-copy
+  namespace: backups
+data:
+  # gingmachine's public host key, so the job never trusts a different machine.
+  known_hosts: |
+    192.168.4.45 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7wHfHDi+phkPrNkmn/kZHRs3hj5FeakXcjqV9+Dtsi
+  # ssh refuses to run for a user ID that has no passwd entry.
+  passwd: |
+    root:x:0:0:root:/root:/bin/sh
+    backup:x:1000:1000:backup:/tmp:/bin/sh
+  copy.sh: |
+    #!/bin/sh
+    # current/ matches ssd2. Anything deleted or replaced there moves to
+    # deleted/<date>/ and is removed for good after KEEP_DAYS.
+    set -u
+    umask 077
+    SRC=${SRC:-gin-g@192.168.4.45:/}
+    DST=${DST:-/backup}
+    KEEP_DAYS=${KEEP_DAYS:-30}
+    MAX_DELETE=${MAX_DELETE:-1000}
+    MIN_FREE_GB=${MIN_FREE_GB:-300}
+    export RSYNC_RSH="${RSYNC_RSH-ssh -i /key/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=/scripts/known_hosts -o StrictHostKeyChecking=yes -o ServerAliveInterval=30}"
+
+    # An unmounted ssd2 looks like an empty folder, i.e. like everything was deleted.
+    rsync "$SRC" | grep ' lost+found$' >/dev/null || { echo "ssd2 is unreachable or not mounted, stopping"; exit 1; }
+    # The copy shares gingworker's system disk, so never fill it.
+    free_gb=$(( $(df -Pk "$DST" | awk 'NR==2 {print $4}') / 1048576 ))
+    [ "$free_gb" -ge "$MIN_FREE_GB" ] || { echo "only ${free_gb} GB free on gingworker, stopping"; exit 1; }
+
+    today=$(date +%F)
+    mkdir -p "$DST/current" "$DST/deleted" || exit 1
+    # db-archive and k3s-recovery are readable by root only.
+    set -- -rlt --exclude=/lost+found --exclude='/.Trash-*' --exclude=/.replaced \
+      --exclude=/db-archive --exclude=/backups/k3s-recovery --exclude='*.partial'
+
+    # Look before deleting: a huge number usually means something is wrong.
+    rsync "$@" --dry-run --delete --itemize-changes "$SRC" "$DST/current/" >/tmp/plan || { echo "could not compare, stopping"; exit 1; }
+    n=$(grep -c '^\*deleting' /tmp/plan)
+    held=0
+    if [ "$n" -gt "$MAX_DELETE" ]; then
+      echo "WARNING: $n deletions is over the limit of $MAX_DELETE. Copying new files only."
+      echo "If they are intended, run this job once with a higher MAX_DELETE."
+      held=1
+    else
+      echo "$n deletions to carry over"
+      set -- "$@" --delete-delay
+    fi
+
+    rsync "$@" --stats --bwlimit="${BWLIMIT:-60M}" --partial-dir=.rsync-partial \
+      --backup --backup-dir="$DST/deleted/$today" "$SRC" "$DST/current/"
+    rc=$?
+    # 24 means a file vanished while copying, which is harmless.
+    [ $rc = 0 ] || [ $rc = 24 ] || { echo "rsync failed ($rc)"; exit 1; }
+    [ $held = 0 ] || exit 1
+
+    # Only expire old deletions after a good run. Folder names sort by date.
+    cutoff=$(date -d "@$(( $(date +%s) - KEEP_DAYS * 86400 ))" +%F)
+    for d in "$DST"/deleted/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]; do
+      [ -d "$d" ] || continue
+      if [ "$(printf '%s\n%s\n' "$(basename "$d")" "$cutoff" | sort | head -n 1)" != "$cutoff" ]; then
+        echo "expiring $d"; rm -rf "$d"
+      fi
+    done
+    date > "$DST/last-success"
+    echo "done, $(du -sh "$DST/deleted" | cut -f1) held in deleted/"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gingworker-copy
+  namespace: backups
+spec:
+  # After the backups to ssd2 (2:30 to 3:30) have finished.
+  schedule: "0 5 * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 43200
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: gingworker
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000   # gin-g, who owns the key and the copy
+            runAsGroup: 1000
+          containers:
+            - name: copy
+              image: instrumentisto/rsync-ssh:alpine3.23-r3
+              command: ["sh", "/scripts/copy.sh"]
+              env:
+                - {name: TZ, value: America/Denver}
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: "2", memory: 512Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts}
+                - {name: scripts, mountPath: /etc/passwd, subPath: passwd}
+                - {name: key, mountPath: /key, readOnly: true}
+                - {name: backup, mountPath: /backup}
+          volumes:
+            - name: scripts
+              configMap: {name: gingworker-copy}
+            - name: key
+              hostPath: {path: /home/gin-g/.config/gingmachine-backup, type: Directory}
+            - name: backup
+              hostPath: {path: /home/gin-g/gingmachine-backup, type: Directory}
