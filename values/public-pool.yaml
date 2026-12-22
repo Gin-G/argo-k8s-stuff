@@ -1,0 +1,119 @@
+# Public Pool, role hub+site: the hub, plus this cluster as its first site, in
+# one release. Chart: charts/public-pool in github.com/Gin-G/public-pool, at the
+# commit in personal/values.yaml.
+#
+# Prerequisites, in manifests/public-pool/ (the public-pool-prereqs app):
+#   - Secret public-pool-oidc            Google client, from OpenBao (see oidc-eso.yaml)
+#   - ConfigMap public-pool-recovery     recovery.pub, the PUBLIC half of the offline recovery key
+#   - ConfigMap public-pool-identity-map Google sub -> POSIX identity for this site
+# and one made by hand, which is not in git:
+#   - Secret public-pool-openbao-unseal  32 random bytes; unseals the pool's own
+#     OpenBao, which holds its signing keys. Lose it and every site must rejoin:
+#       kubectl -n public-pool create secret generic public-pool-openbao-unseal \
+#         --from-file=key=<(openssl rand 32)
+#
+# Joining this cluster: sign in as an operator and approve the join request
+# marked "this hub's own cluster". Remote sites use invitation -> code -> approval,
+# and each needs its pool-sessions-<site> host in sessionSites below and in
+# manifests/cloudflared/cloudflared-configmap.yaml.
+
+role: hub+site
+
+global:
+  clusterName: homelab
+  baseDomain: nickknows.net
+  # Hosts are pool., pool-agents. and pool-sessions-<site>., one level deep so
+  # Cloudflare's Universal SSL certificate covers them at the edge.
+
+# Built by Gin-G/public-pool's images workflow from the same commit as the
+# chart. Update both together.
+images:
+  hub:
+    tag: "sha-04f365b09196"
+    digest: "sha256:e3ada16fd78894706662ab0ff2965d5324bb2d302ade89461fe9e3d95e999b03"
+  services:
+    tag: "sha-04f365b09196"
+    digest: "sha256:35d6b6f5d8fddffb875b128e977dceeb6492b8192ced4ab7e7392e7fd64c8ac8"
+  agent:
+    tag: "sha-04f365b09196"
+    digest: "sha256:29cfded6f167afd43ee4b7db8281187dcb476560d78a1b04a763eac34744e998"
+  desktop:
+    tag: "sha-04f365b09196"
+    digest: "sha256:81f9fb390b75efcb995d52ac530e6f15bd468c3a67e1ee2cbce96e7e9a6eefa6"
+
+openbao:
+  bundled:
+    unsealKeySecret: public-pool-openbao-unseal
+
+engine:
+  hub:
+    publicURL: https://pool.nickknows.net
+    # Google `sub` values. Seeding applies only while the hub has no operators;
+    # after that, operators are added from the console.
+    bootstrapOperators:
+      - "111747131414504260066"   # Nick (Google)
+    enrollment:
+      invitationTTL: 72h
+    tunnel:
+      enabled: true
+      # Listing the sites gives the Ingress exact hosts. Empty, it would have a
+      # *.nickknows.net rule, which outranks every Host() rule on this Traefik.
+      sessionSites: [homelab]
+    signing:
+      recoveryPublicKeyRef: { name: public-pool-recovery, key: recovery.pub }
+    database:
+      # A CloudNativePG Cluster from the chart, run by the cnpg operator already
+      # in this cluster. Its data goes away when the app is disabled (pruned).
+      mode: bundled
+      bundled:
+        size: 2Gi
+  site:
+    name: homelab
+    # The agent reaches its own hub the way a remote site does: through the
+    # tunnel and Traefik, not an in-cluster shortcut.
+    hubURL: https://pool-agents.nickknows.net
+
+publicPool:
+  auth:
+    provider: oidc
+    issuer: https://accounts.google.com
+    existingSecret: public-pool-oidc
+  identityMapping:
+    provider: static
+    static:
+      ref: { kind: ConfigMap, name: public-pool-identity-map, key: map.yaml }
+
+platform:
+  storage:
+    classes:
+      default: rook-ceph-block
+  ingress:
+    mode: ingress
+    className: traefik
+    annotations:
+      # Every host becomes a CNAME to the Cloudflare tunnel.
+      external-dns.alpha.kubernetes.io/target: 75c20a42-2dd1-4297-8a51-3aefbcb3f004.cfargotunnel.com
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    tls:
+      certManager:
+        enabled: true
+        issuerRef: { kind: ClusterIssuer, name: letsencrypt-cloudflare }
+  networkPolicy:
+    components:
+      ingressController:
+        namespace: traefik
+        podLabels: { app.kubernetes.io/name: traefik }
+      # Cilium doesn't count this cluster's nodes, and so the API server, as an
+      # ipBlock (policy-cidr-match-mode is empty), so the chart's limit on where
+      # the hub and agent may connect would cut them off from it. Sessions keep
+      # their own limits.
+      restrictEgress: false
+  scheduling:
+    # Off ging-laptop: its kubelet isn't always reachable from the API server.
+    # (The database, OpenBao and session pods aren't covered by these.)
+    hub:
+      nodeSelector:
+        kubernetes.io/hostname: gingworker
+    agent:
+      nodeSelector:
+        kubernetes.io/hostname: gingworker

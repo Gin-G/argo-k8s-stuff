@@ -1,23 +1,22 @@
-{{- if (index .Values "research-pool" "enable") }}
+{{- if (index .Values "public-pool" "enable") }}
 # Prerequisites the chart reads but doesn't create: the OIDC client Secret,
-# the recovery public key, the identity map, and Argo's OCI repository entry
-# for Harbor.
+# the recovery public key and the identity map.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: research-pool-prereqs
+  name: public-pool-prereqs
   namespace: argo
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
   destination:
-    namespace: research-pool
+    namespace: public-pool
     server: {{ .Values.spec.destination.server }}
   project: default
   source:
     repoURL: {{ .Values.spec.source.repoURL }}
     targetRevision: {{ .Values.spec.source.targetRevision }}
-    path: manifests/research-pool
+    path: manifests/public-pool
   syncPolicy:
     automated:
       prune: true
@@ -25,28 +24,28 @@ spec:
     syncOptions:
       - CreateNamespace=true
 ---
-# Hub and this cluster's site in one release (role hub+site): the released
-# chart from Harbor, values from this repo.
+# Hub and this cluster's site in one release (role hub+site): the chart from
+# its repository, values from this one.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: research-pool
+  name: public-pool
   namespace: argo
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
   destination:
-    namespace: research-pool
+    namespace: public-pool
     server: {{ .Values.spec.destination.server }}
   project: default
   sources:
-    - repoURL: {{ (index .Values "research-pool" "source" "repoURL") }}
-      chart: research-pool
-      targetRevision: {{ (index .Values "research-pool" "source" "targetRevision") | quote }}
+    - repoURL: {{ (index .Values "public-pool" "source" "repoURL") }}
+      path: charts/public-pool
+      targetRevision: {{ (index .Values "public-pool" "source" "targetRevision") | quote }}
       helm:
-        releaseName: research-pool
+        releaseName: public-pool
         valueFiles:
-          - $sourceRepo/values/research-pool.yaml
+          - $sourceRepo/values/public-pool.yaml
     - repoURL: {{ .Values.spec.source.repoURL }}
       targetRevision: {{ .Values.spec.source.targetRevision }}
       ref: sourceRepo

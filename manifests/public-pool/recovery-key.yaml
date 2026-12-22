@@ -1,17 +1,18 @@
-# PUBLIC half of the pool's offline recovery key (research-pool ADR-0012).
+# PUBLIC half of the pool's offline recovery key (public-pool ADR-0012).
 # It is not a secret. The private half is used only to revoke the hub's signing
 # keys at every site if the hub is ever compromised: keep it off the cluster.
 #
-# Generate it on your own machine (until `research-pool recovery-key init`
-# exists), and paste recovery.pub below:
-#   mkdir -p ~/research-pool-recovery && cd ~/research-pool-recovery
+# This is the key made on 2026-11-18; its private half is in the recovery
+# folder in Nick's home directory. To replace it, on your own machine, and
+# paste recovery.pub below:
+#   mkdir -p ~/public-pool-recovery && cd ~/public-pool-recovery
 #   openssl genpkey -algorithm ed25519 -aes256 -out recovery.key   # prompts for a passphrase
 #   openssl pkey -in recovery.key -pubout -out recovery.pub
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: research-pool-recovery
-  namespace: research-pool
+  name: public-pool-recovery
+  namespace: public-pool
 data:
   recovery.pub: |
     -----BEGIN PUBLIC KEY-----

@@ -134,16 +134,15 @@ mvderby:
   source:
     repoURL: https://github.com/Gin-G/mvderby.git
     targetRevision: main
-"research-pool":
-  # Short public hub test, ended 2026-11-19. To run it again, set true, and
-  # put back the cloudflared routes for pool., pool-agents. and
-  # *.nickknows.net (removed in the same commit as this change). The hub's
-  # database is gone; it starts empty. Needs the Google client in OpenBao at
-  # kv/research-pool/oidc.
-  enable: false
+"public-pool":
+  # Hub and first site (values/public-pool.yaml). The chart comes from the
+  # commit its images were built from; update targetRevision here and the image
+  # tags and digests there together. Turning this off deletes the hub's
+  # database and signing keys.
+  enable: true
   source:
-    repoURL: hub.k8s.ucar.edu/ncote      # Harbor OCI; see manifests/research-pool/argocd-oci-repo.yaml
-    targetRevision: "0.1.0-rc.5"
+    repoURL: https://github.com/Gin-G/public-pool
+    targetRevision: "04f365b09196d0eb090e534861e733a4735488c1"
 dbtest:
   enable: false
   source:

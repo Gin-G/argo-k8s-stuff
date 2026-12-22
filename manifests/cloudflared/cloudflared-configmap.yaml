@@ -270,6 +270,25 @@ data:
         originRequest:
           originServerName: flower.defs.bet
 
+      # --- Public Pool -------------------------------------------------------
+      # Not behind Access: remote sites' agents and the pool's users have to
+      # reach these; the hub's own Google sign-in, by invitation, guards them.
+      # Each site that joins needs its own pool-sessions-<site> host here.
+      - hostname: pool.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: pool.nickknows.net
+
+      - hostname: pool-agents.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: pool-agents.nickknows.net
+
+      - hostname: pool-sessions-homelab.nickknows.net
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: pool-sessions-homelab.nickknows.net
+
       # Anything not routed above gets a 404 from the tunnel instead of being
       # forwarded, so a stray DNS record can't quietly proxy somewhere.
       - service: http_status:404

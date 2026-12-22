@@ -8,20 +8,20 @@
 #   - Credentials -> OAuth client ID -> Web application
 #       Authorized redirect URI: https://pool.nickknows.net/auth/callback
 #
-# Then store it in OpenBao:
-#   bao kv put kv/research-pool/oidc client-id=... client-secret=...
+# It is in OpenBao at the path the earlier test used. To rename it, copy it to
+# kv/public-pool/oidc (keys client-id, client-secret) and change both keys below.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: research-pool-oidc
-  namespace: research-pool
+  name: public-pool-oidc
+  namespace: public-pool
 spec:
   refreshInterval: 1h
   secretStoreRef:
     name: openbao-k8s-backend
     kind: ClusterSecretStore
   target:
-    name: research-pool-oidc
+    name: public-pool-oidc
     creationPolicy: Owner
   data:
     - secretKey: client-id
