@@ -19,6 +19,12 @@ spec:
           # Runs next to the only Ceph disk.
           nodeSelector:
             kubernetes.io/hostname: gingmachine
+          # Pinned: 3.18 is built for x86-64-v3 and crashes on gingmachine's older
+          # CPU, so no volumes mount there. Test a newer one on gingmachine first.
+          csi:
+            cephcsi:
+              repository: quay.io/cephcsi/cephcsi
+              tag: v3.17.1
     # Since Rook 1.20 the CSI drivers (which mount the volumes) come from their own
     # chart. Its version must match the ceph-csi-operator that the rook-ceph chart
     # depends on, so change both together. Keep it in this app: if it is missing,
