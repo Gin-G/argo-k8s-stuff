@@ -1,0 +1,73 @@
+# Photos uploaded to Immich live on the single Ceph disk, not on ssd1, so the
+# ssd mirror does not cover them. The job has to run in the immich namespace to
+# mount Immich's volume.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: immich-uploads-backup
+  namespace: immich
+data:
+  backup.sh: |
+    #!/bin/sh
+    # Copies new and changed uploads to ssd2. Never deletes. Thumbnails and
+    # encoded videos are skipped because Immich can rebuild them.
+    set -eu
+    umask 077
+    SRC=${SRC:-/data}
+    DISK=${DISK:-/ssd2}
+    [ -d "$DISK/lost+found" ] || { echo "ssd2 is not mounted, stopping"; exit 1; }
+    [ -d "$SRC/library" ] || { echo "Immich's library is missing, stopping"; exit 1; }
+    OUT=$DISK/backups/immich-uploads
+    mkdir -p "$OUT"
+    rsync -rlt --stats \
+      --backup --backup-dir="$DISK/backups/immich-uploads-replaced/$(date +%F)" \
+      "$SRC/library" "$SRC/upload" "$SRC/profile" "$OUT/"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: immich-uploads-backup
+  namespace: immich
+spec:
+  # After the 2:30 database dump, so every photo in the dump is in the copy.
+  schedule: "0 3 * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 10800
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: gingmachine
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000   # gin-g, who owns /mnt/ssd2
+            runAsGroup: 1000
+          containers:
+            - name: backup
+              image: instrumentisto/rsync-ssh:alpine3.23-r3
+              command: ["sh", "/scripts/backup.sh"]
+              env:
+                - name: TZ
+                  value: America/Denver
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: "2", memory: 1Gi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts}
+                - {name: data, mountPath: /data, readOnly: true}
+                - {name: ssd2, mountPath: /ssd2}
+          volumes:
+            - name: scripts
+              configMap: {name: immich-uploads-backup}
+            - name: data
+              persistentVolumeClaim: {claimName: immich-library, readOnly: true}
+            - name: ssd2
+              hostPath: {path: /mnt/ssd2, type: Directory}
