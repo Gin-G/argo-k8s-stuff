@@ -42,8 +42,8 @@
       customType: "regex",
       managerFilePatterns: ["/^values/immich-values\\.yaml$/"],
       matchStrings: ["tag: (?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
-      depNameTemplate: "ghcr.io/immich-app/immich-server",
-      datasourceTemplate: "docker",
+      depNameTemplate: "immich-app/immich",
+      datasourceTemplate: "github-releases",
     },
   ],
   packageRules: [
@@ -71,6 +71,8 @@
       matchPackageNames: ["quay.io/ceph/ceph"],
       versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$",
       groupName: "ceph",
+      // A new major version is a project of its own. Rook has to support it first.
+      major: { enabled: false },
     },
     {
       // Raise the limit once the Cilium version in use supports a newer Kubernetes.
