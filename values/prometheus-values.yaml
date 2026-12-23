@@ -17,8 +17,8 @@ prometheus:
     # request 2Gi sits just above the real peak so the scheduler reserves
     # honestly (it previously requested nothing while burning 1.3Gi).
     # limit 4Gi is ~2.1x peak: headroom for WAL replay on restart, query
-    # bursts and series growth. Deliberately generous -- the TSDB is
-    # emptyDir, so an OOMKill loses all history and can start a crash loop.
+    # bursts and series growth. Deliberately generous -- an OOMKill during
+    # WAL replay can start a crash loop.
     # CPU limit is loose on purpose (observed 80-216m): CPU throttling
     # delays scrapes and rule evaluation, which is worse than the overcommit.
     resources:
@@ -28,6 +28,20 @@ prometheus:
       limits:
         cpu: "2"
         memory: 4Gi
+    # History lives on Ceph, not on gingmachine's small system disk. It was an
+    # emptyDir there: ~13 GB, and lost whenever the pod was replaced.
+    # 10 days is ~13 GB; retentionSize drops the oldest data before 40Gi fills.
+    retention: 10d
+    retentionSize: 30GB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: rook-ceph-block
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 40Gi
     # Keep Prometheus off gingworker (4 vCPU / 7.6 GB) -- it was the largest
     # consumer there (~1.3 GB, unbounded) on a node already at 94% mem requests.
     # Hard rule: never gingworker. Soft preference: gingmachine (283 GB RAM).
