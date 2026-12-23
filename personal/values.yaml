@@ -142,7 +142,7 @@ mvderby:
   enable: true
   source:
     repoURL: https://github.com/Gin-G/public-pool
-    targetRevision: "892859856c7c312dba2251ddad1d5289a80225be"
+    targetRevision: "ee8bd0886a0809881ee8db9cd23f2919b76eca18"
 dbtest:
   enable: false
   source:

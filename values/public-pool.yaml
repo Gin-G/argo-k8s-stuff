@@ -29,14 +29,15 @@ global:
 # chart. Update both together.
 images:
   hub:
-    tag: "sha-892859856c7c"
-    digest: "sha256:f3c082163d8675ea448bfc08c9e4a78c5498b798517a58dea6130e8a7d1fa780"
+    tag: "sha-ee8bd0886a08"
+    digest: "sha256:e2c8949f22a481492391612d94b002e5b16bf9faca44bf4a45cbfa424e519d31"
   services:
-    tag: "sha-892859856c7c"
-    digest: "sha256:1aa7d4ac11efc8b0561728ce82046bee2ad1a82c7a0d8869fc759deaae40bef9"
+    tag: "sha-ee8bd0886a08"
+    digest: "sha256:160734e69ce3206a738bebdb52ef0b113ca1d610d0f4e44212d9d0f85cda3a7e"
   agent:
-    tag: "sha-892859856c7c"
-    digest: "sha256:23a678bd203ed5d44dc4d76a3a5b1620ecdbf2ecdd4f9bff5294c2249fe0b21f"
+    tag: "sha-ee8bd0886a08"
+    digest: "sha256:977b9bc35458babe21a49855a0ed803056171cb45cef97cc9ebfa64b044af229"
+  # The desktop image is unchanged since this commit.
   desktop:
     tag: "sha-892859856c7c"
     digest: "sha256:b5252e586d6824fc116b4c2e67f5846e14e6849c3bbd0cac11078de0ec696909"
@@ -74,6 +75,31 @@ engine:
     hubURL: https://pool-agents.nickknows.net
 
 publicPool:
+  # Steam on the laptop's GPU, one person at a time. It is privileged: whoever
+  # uses it could take over ging-laptop, so approve only people trusted with it.
+  machines:
+    - name: steam
+      title: Steam
+      description: Steam on the homelab's GPU. One person at a time, no sound yet.
+      image: docker.io/josh5/steam-headless@sha256:c60f4d7243a4d94515f722441fff90b752413bf6a45bb221c9a4ed55bc4d9108
+      privileged: true
+      runtimeClassName: nvidia
+      nodeSelector: { kubernetes.io/hostname: ging-laptop.nick-knows.net }
+      # Shared with defs' celery-ml-worker by time-slicing (infra-apps/templates/nvidia.yaml).
+      gpu: { count: 1, resourceName: nvidia.com/gpu }
+      resources: { cpu: "4", memory: 8Gi }
+      sharedMemory: 1Gi
+      home: /home/default
+      vncPort: 5900
+      env:
+        PORT_VNC: "5900"
+        NVIDIA_DRIVER_CAPABILITIES: all
+        PUID: "1000"
+        PGID: "1000"
+        ENABLE_VNC_AUDIO: "false"
+        ENABLE_SUNSHINE: "false"
+        ENABLE_EVDEV_INPUTS: "false"   # leave the laptop's own keyboard and mouse alone
+      storage: { path: /mnt/games, size: 200Gi }
   auth:
     provider: oidc
     issuer: https://accounts.google.com
