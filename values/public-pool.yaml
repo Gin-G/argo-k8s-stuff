@@ -29,17 +29,17 @@ global:
 # chart. Update both together.
 images:
   hub:
-    tag: "sha-04f365b09196"
-    digest: "sha256:e3ada16fd78894706662ab0ff2965d5324bb2d302ade89461fe9e3d95e999b03"
+    tag: "sha-892859856c7c"
+    digest: "sha256:f3c082163d8675ea448bfc08c9e4a78c5498b798517a58dea6130e8a7d1fa780"
   services:
-    tag: "sha-04f365b09196"
-    digest: "sha256:35d6b6f5d8fddffb875b128e977dceeb6492b8192ced4ab7e7392e7fd64c8ac8"
+    tag: "sha-892859856c7c"
+    digest: "sha256:1aa7d4ac11efc8b0561728ce82046bee2ad1a82c7a0d8869fc759deaae40bef9"
   agent:
-    tag: "sha-04f365b09196"
-    digest: "sha256:29cfded6f167afd43ee4b7db8281187dcb476560d78a1b04a763eac34744e998"
+    tag: "sha-892859856c7c"
+    digest: "sha256:23a678bd203ed5d44dc4d76a3a5b1620ecdbf2ecdd4f9bff5294c2249fe0b21f"
   desktop:
-    tag: "sha-04f365b09196"
-    digest: "sha256:81f9fb390b75efcb995d52ac530e6f15bd468c3a67e1ee2cbce96e7e9a6eefa6"
+    tag: "sha-892859856c7c"
+    digest: "sha256:b5252e586d6824fc116b4c2e67f5846e14e6849c3bbd0cac11078de0ec696909"
 
 openbao:
   bundled:
