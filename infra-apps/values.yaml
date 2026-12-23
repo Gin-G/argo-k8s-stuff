@@ -81,7 +81,7 @@ rook-ceph:
 traefik:
   enable: true
   # renovate: datasource=helm depName=traefik registryUrl=https://traefik.github.io/charts
-  targetRevision: 39.0.8
+  targetRevision: 39.0.9
 "argo-workflows":
   enable: false
   targetRevision: 0.42.5
