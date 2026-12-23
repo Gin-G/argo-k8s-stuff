@@ -81,7 +81,10 @@ publicPool:
     - name: steam
       title: Steam
       description: Steam on the homelab's GPU. One person at a time, no sound yet.
-      image: docker.io/josh5/steam-headless@sha256:c60f4d7243a4d94515f722441fff90b752413bf6a45bb221c9a4ed55bc4d9108
+      # The `debian` tag. `latest` is a rewrite with no VNC server: it can't work here.
+      image: docker.io/josh5/steam-headless@sha256:edb10f64058556ea80a651780c6bcc2f2791f7cebd2ee1b2d0049c728c0d2098
+      # Skips installing Firefox and ProtonUp (4 GB) at every start.
+      command: [bash, -c, "touch /tmp/.desktop-apps-updated; exec /entrypoint.sh"]
       privileged: true
       runtimeClassName: nvidia
       nodeSelector: { kubernetes.io/hostname: ging-laptop.nick-knows.net }
