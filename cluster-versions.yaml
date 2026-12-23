@@ -9,4 +9,4 @@ k3s: v1.35.12+k3s1
 
 # helm upgrade, with every node checked afterwards.
 # renovate: datasource=helm depName=cilium registryUrl=https://helm.cilium.io
-cilium: 1.19.12
+cilium: 1.20.6

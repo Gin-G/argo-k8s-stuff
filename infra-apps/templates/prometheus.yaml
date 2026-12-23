@@ -32,11 +32,24 @@ spec:
       namespace: prometheus
       jsonPointers:
         - /spec/template/metadata/annotations/checksum~1secret
+  # The chart makes up a new Grafana password every time it renders, which had
+  # Argo replacing the Grafana pod around the clock. Keep the one it has.
+  ignoreDifferences:
+    - kind: Secret
+      name: prometheus-grafana
+      jsonPointers:
+        - /data/admin-password
+    - group: apps
+      kind: Deployment
+      name: prometheus-grafana
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1secret
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
+      - RespectIgnoreDifferences=true
       - CreateNamespace=true
       - ServerSideApply=true
 {{- end }}
