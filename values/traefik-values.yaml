@@ -1,6 +1,3 @@
-providers:
-  kubernetesIngressNginx:
-    enabled: true
 service:
   enabled: true
   type: LoadBalancer
@@ -19,6 +16,12 @@ logs:
           Cf-Connecting-Ip: keep
 ports:
   web:
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
     forwardedHeaders:
       trustedIPs:
         - 10.0.0.0/8
