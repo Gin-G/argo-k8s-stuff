@@ -48,6 +48,22 @@ spec:
               value: all
             - name: NVIDIA_DRIVER_CAPABILITIES
               value: compute,utility
+          # Time-slicing: two pods at once may each ask for nvidia.com/gpu: 1.
+          # They take turns on the one GPU, and its 4 GB of memory is NOT
+          # divided: together they must fit, or one of them fails.
+          devicePlugin:
+            config:
+              create: true
+              name: time-slicing
+              default: shared
+              data:
+                shared: |-
+                  version: v1
+                  sharing:
+                    timeSlicing:
+                      resources:
+                        - name: nvidia.com/gpu
+                          replicas: 2
       name: gpu-operator
   syncPolicy:
     automated:
