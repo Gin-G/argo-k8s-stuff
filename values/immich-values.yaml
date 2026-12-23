@@ -40,10 +40,9 @@ server:
     main:
       enabled: true
       annotations:
-        nginx.ingress.kubernetes.io/proxy-body-size: "0"
         cert-manager.io/cluster-issuer: "letsencrypt-cloudflare"
         external-dns.alpha.kubernetes.io/target: "75c20a42-2dd1-4297-8a51-3aefbcb3f004.cfargotunnel.com"
-      className: nginx
+      className: traefik
       hosts:
         - host: photos.nickknows.net
           paths:

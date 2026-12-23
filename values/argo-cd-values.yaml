@@ -1,5 +1,3 @@
-server.insecure: true
-
 global:
   affinity:
     # -- Default pod anti-affinity rules. Either: `none`, `soft` or `hard`
@@ -87,6 +85,11 @@ dex:
 
 ## Server
 server:
+  service:
+    annotations:
+      # Argo CD serves HTTPS itself, with the certificate for its public name.
+      traefik.ingress.kubernetes.io/service.serversscheme: https
+      traefik.ingress.kubernetes.io/service.serverstransport: argo-argocd-server@kubernetescrd
   initContainers:
     - name: rollout-extension
       image: quay.io/argoprojlabs/argocd-extension-installer:v0.0.1
@@ -116,17 +119,12 @@ server:
     # -- Additional ingress annotations
     ## Ref: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-1-ssl-passthrough
     annotations: {
-      nginx.ingress.kubernetes.io/ssl-redirect: "true",
-      nginx.ingress.kubernetes.io/ssl-passthrough: "true",
-      nginx.ingress.kubernetes.io/backend-protocol: "HTTPS",
       cert-manager.io/cluster-issuer: "letsencrypt-cloudflare",
-      kubernetes.io/ingress-class: nginx,
       external-dns.alpha.kubernetes.io/target: "75c20a42-2dd1-4297-8a51-3aefbcb3f004.cfargotunnel.com"
     }
 
     # -- Defines which ingress controller will implement the resource
-    ingressClassName: "nginx"
-
+    ingressClassName: traefik
     # -- Argo CD server hostname
     # @default -- `""` (defaults to global.domain)
     hostname: "argocd.nickknows.net"

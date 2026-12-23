@@ -1,0 +1,9 @@
+# Traefik reaches argocd-server by pod IP. This makes it check the certificate
+# against the public name, which is what the certificate is for.
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: argocd-server
+  namespace: argo
+spec:
+  serverName: argocd.nickknows.net
