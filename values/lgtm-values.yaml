@@ -38,6 +38,8 @@ mimir:
         max_global_series_per_user: 400000
         ingestion_rate: 40000
         ingestion_burst_size: 400000
+        # The default keeps metrics forever; they had reached 88 GB on gingworker.
+        compactor_blocks_retention_period: 45d
 
 tempo:
   enabled: false
