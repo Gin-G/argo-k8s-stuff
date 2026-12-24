@@ -40,6 +40,23 @@ mimir:
         ingestion_burst_size: 400000
         # The default keeps metrics forever; they had reached 88 GB on gingworker.
         compactor_blocks_retention_period: 45d
+  # Keep these beside Prometheus. On ging-laptop, every sample crosses the
+  # servers' Wi-Fi extender twice, about 10 MB/s (2026-12-24).
+  distributor:
+    nodeSelector:
+      kubernetes.io/hostname: gingmachine
+  querier:
+    nodeSelector:
+      kubernetes.io/hostname: gingmachine
+  query_frontend:
+    nodeSelector:
+      kubernetes.io/hostname: gingmachine
+  query_scheduler:
+    nodeSelector:
+      kubernetes.io/hostname: gingmachine
+  ruler:
+    nodeSelector:
+      kubernetes.io/hostname: gingmachine
 
 tempo:
   enabled: false
