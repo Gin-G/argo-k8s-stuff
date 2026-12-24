@@ -35,16 +35,20 @@ spec:
       namespace: lgtm
       jsonPointers:
         - /data
-    - kind: Deployment
+    # The chart makes up a new Grafana password on every render, which changes
+    # this checksum. Without the group, Argo never matches the rule.
+    - group: apps
+      kind: Deployment
       name: lgtm-grafana
       namespace: lgtm
       jsonPointers:
-        - /spec/template/metadata/annotations
+        - /spec/template/metadata/annotations/checksum~1secret
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
+      - RespectIgnoreDifferences=true
       - CreateNamespace=true
       - Prune=true
 {{- end }}

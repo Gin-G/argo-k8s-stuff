@@ -40,6 +40,7 @@ data:
     dump_pg hench       hench-cnpg      hench
     dump_pg ideabrd     ideabrd-db      ideabrd
     dump_pg immich      immich-database immich
+    dump_pg public-pool public-pool-db  public_pool
     dump_pg rts         rts-db          rts-db
     dump_pg sharp-edge  sharp-edge-cnpg sharpedge
     dump_pg skitunes    skitunes-pgdb   skitunes

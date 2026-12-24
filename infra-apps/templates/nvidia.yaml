@@ -6,6 +6,10 @@ metadata:
   namespace: argo
   finalizers:
     - resources-finalizer.argocd.argoproj.io
+    # Argo adds these two itself because the chart has post-delete hooks.
+    # Listed so the app does not show as out of sync.
+    - post-delete-finalizer.argocd.argoproj.io
+    - post-delete-finalizer.argocd.argoproj.io/cleanup
 spec:
   destination:
     namespace: nvidia

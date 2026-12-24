@@ -26,6 +26,12 @@ mimir:
     enabled: true
     type: pvc
     storageClassName: local-path
+  mimir:
+    structuredConfig:
+      # After a network drop the ingester on ging-laptop never found the others
+      # again (2026-12-19), and Mimir refuses all writes with one of two missing.
+      memberlist:
+        rejoin_interval: 5m
 
 tempo:
   enabled: false

@@ -4,6 +4,9 @@ kind: Application
 metadata:
   name: hench
   namespace: argo
+  annotations:
+    # Argo's own comparison trips over the defaults External Secrets fills in.
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
 spec:
   destination:
     namespace: hench
