@@ -32,6 +32,12 @@ mimir:
       # again (2026-12-19), and Mimir refuses all writes with one of two missing.
       memberlist:
         rejoin_interval: 5m
+      # The defaults (150k series, 10k samples/s) are below what Prometheus
+      # sends: 187k-254k series at 6-9k/s, and more when it catches up.
+      limits:
+        max_global_series_per_user: 400000
+        ingestion_rate: 40000
+        ingestion_burst_size: 400000
 
 tempo:
   enabled: false
