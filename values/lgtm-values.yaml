@@ -32,6 +32,13 @@ mimir:
       # again (2026-12-19), and Mimir refuses all writes with one of two missing.
       memberlist:
         rejoin_interval: 5m
+      # The copy to the ingester on ging-laptop crosses a Wi-Fi extender.
+      # Uncompressed it ran at 5-10 MB/s and kept missing the 2s limit.
+      ingester_client:
+        grpc_client_config:
+          grpc_compression: snappy
+      distributor:
+        remote_timeout: 10s
       # The defaults (150k series, 10k samples/s) are below what Prometheus
       # sends: 187k-254k series at 6-9k/s, and more when it catches up.
       limits:
