@@ -56,6 +56,29 @@ data:
       rm -f "$f.partial"; echo "FAILED  openbao"; failed=1
     fi
 
+    # public-pool's own OpenBao keeps live database files, also encrypted. A copy
+    # counts only if the files' checksums match before and after it was taken.
+    f=$OUT/public-pool-openbao.tar.gz
+    sums() {
+      kubectl -n public-pool exec -c openbao public-pool-openbao-0 -- \
+        sh -c 'cd /openbao/data && sha256sum vault.db raft/raft.db'
+    }
+    got=
+    for try in 1 2 3 4 5; do
+      before=$(sums) \
+        && kubectl -n public-pool exec -c openbao public-pool-openbao-0 -- \
+             tar czf - -C /openbao/data vault.db raft >"$f.partial" \
+        && after=$(sums) && [ -n "$before" ] && [ "$before" = "$after" ] \
+        && inside=$(d=$(mktemp -d) && tar xzf "$f.partial" -C "$d" && cd "$d" && sha256sum vault.db raft/raft.db; rm -rf "$d") \
+        && [ "$inside" = "$before" ] && got=1 && break
+      sleep 10
+    done
+    if [ -n "$got" ]; then
+      mv "$f.partial" "$f"; echo "ok      public-pool-openbao ($(du -h "$f" | cut -f1))"
+    else
+      rm -f "$f.partial"; echo "FAILED  public-pool-openbao"; failed=1
+    fi
+
     # Only drop old days after a fully good run, so failures never use up the
     # last good copies.
     [ $failed = 0 ] || { echo "Some backups failed; old ones kept"; exit 1; }

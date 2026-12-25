@@ -62,12 +62,12 @@ mimir:
     storageClassName: local-path
   mimir:
     structuredConfig:
-      # After a network drop the ingester on ging-laptop never found the others
-      # again (2026-12-19), and Mimir refuses all writes with one of two missing.
+      # After a network drop an ingester, then on ging-laptop, never found the
+      # others again (2026-12-19), and Mimir refuses all writes with one of two missing.
       memberlist:
         rejoin_interval: 5m
-      # The copy to the ingester on ging-laptop crosses a Wi-Fi extender.
-      # Uncompressed it ran at 5-10 MB/s and kept missing the 2s limit.
+      # When an ingester ran on ging-laptop, its uncompressed copy put 5-10 MB/s
+      # on the servers' Wi-Fi extender and kept missing the 2s limit.
       ingester_client:
         grpc_client_config:
           grpc_compression: snappy
@@ -96,6 +96,9 @@ mimir:
     nodeSelector:
       kubernetes.io/hostname: gingmachine
   ruler:
+    nodeSelector:
+      kubernetes.io/hostname: gingmachine
+  ingester:
     nodeSelector:
       kubernetes.io/hostname: gingmachine
 

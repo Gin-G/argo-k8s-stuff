@@ -4,7 +4,7 @@ Five nightly jobs (Mountain time):
 
 | Job | When | What |
 |---|---|---|
-| `db-backup` | 2:30 AM | Dumps ten app databases and OpenBao to `/mnt/ssd2/backups/<date>/`, keeps 3 days |
+| `db-backup` | 2:30 AM | Dumps ten app databases, OpenBao and public-pool's own OpenBao to `/mnt/ssd2/backups/<date>/`, keeps 3 days |
 | `app-files-backup` | 2:45 AM | Settings and files that live only in Ceph (Home Assistant, Matter, Audiobookshelf, Jellyfin, mvderby, ntfy, NickKnows, RateTheSlopes packs). Archives go in the dated folder, bigger folders in `/mnt/ssd2/backups/app-files/` |
 | `immich-uploads-backup` | 3:00 AM | Copies photos uploaded to Immich to `/mnt/ssd2/backups/immich-uploads/`, never deletes. Runs in the `immich` namespace |
 | `ssd-mirror` | 3:30 AM | Copies new and changed files from `/mnt/ssd1` to `/mnt/ssd2`, never deletes |
@@ -49,6 +49,10 @@ This replaces the tables in the live database. Scale the app down first.
 Unpack `openbao.tar.gz` into `/openbao`. It is useless without the unseal key
 (secret `openbao/openbao-unseal-key`), which is deliberately not in the backup.
 Keep a copy of that key somewhere off the cluster.
+
+`public-pool-openbao.tar.gz` goes into `/openbao/data` in public-pool's OpenBao.
+Its unseal key is the secret `public-pool/public-pool-openbao-unseal`, also not
+in the backup.
 
 ## Restore Immich uploads
 
