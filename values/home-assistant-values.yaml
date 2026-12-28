@@ -20,7 +20,7 @@ initContainers:
     command: ["/bin/sh", "-c"]
     args:
       - |
-        git clone --depth 1 --branch v5.8.0 https://github.com/krahabb/meross_lan.git /git/meross_lan
+        git clone --depth 1 --branch v6.0.4 https://github.com/krahabb/meross_lan.git /git/meross_lan
         cp -r /git/meross_lan/custom_components/meross_lan/* /meross_lan
         chown -R 1000:1000 /meross_lan
     volumeMounts:
@@ -31,7 +31,7 @@ initContainers:
     command: ["/bin/sh", "-c"]
     args:
       - |
-        git clone --depth 1 --branch v6.0.1 https://github.com/jdeath/Hubspace-Homeassistant.git /git/hubspace
+        git clone --depth 1 --branch v8.5.0 https://github.com/jdeath/Hubspace-Homeassistant.git /git/hubspace
         cp -r /git/hubspace/custom_components/hubspace/* /hubspace
         chown -R 1000:1000 /hubspace
     volumeMounts:
@@ -42,7 +42,7 @@ initContainers:
     command: ["/bin/sh", "-c"]
     args:
       - |
-        git clone --depth 1 --branch v1.30.0 https://github.com/dahlb/ha_hatch.git /git/ha_hatch
+        git clone --depth 1 --branch v2.0.8 https://github.com/dahlb/ha_hatch.git /git/ha_hatch
         cp -r /git/ha_hatch/custom_components/ha_hatch/* /ha_hatch
         chown -R 1000:1000 /ha_hatch
     volumeMounts:
