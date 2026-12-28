@@ -7,7 +7,7 @@ spec:
 "argo-cd":
   enable: true
   # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
-  targetRevision: 9.3.7
+  targetRevision: 9.7.1
 "argo-rollouts":
   enable: true
   # renovate: datasource=helm depName=argo-rollouts registryUrl=https://argoproj.github.io/argo-helm
