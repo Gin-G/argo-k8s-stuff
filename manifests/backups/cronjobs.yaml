@@ -27,7 +27,7 @@ spec:
             fsGroup: 1000
           containers:
             - name: db-backup
-              image: alpine/k8s:1.31.6
+              image: alpine/k8s:1.36.8
               command: ["bash", "/scripts/db-backup.sh"]
               env:
                 - name: HOME
