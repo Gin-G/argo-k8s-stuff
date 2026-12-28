@@ -25,7 +25,7 @@ home-assistant:
   enable: true
   source:
     repoURL: http://pajikos.github.io/home-assistant-helm-chart/
-    targetRevision: 0.3.58
+    targetRevision: 0.3.96
 "nick-knows":
   enable: true
   source:
