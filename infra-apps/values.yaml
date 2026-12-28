@@ -74,7 +74,7 @@ rook-ceph:
   # renovate: datasource=helm depName=rook-ceph registryUrl=https://charts.rook.io/release
   targetRevision: v1.21.5
   # renovate: datasource=helm depName=ceph-csi-drivers registryUrl=https://ceph.github.io/ceph-csi-operator
-  csiDriversRevision: 1.1.1   # must match the ceph-csi-operator version in the rook-ceph chart
+  csiDriversRevision: 1.1.2   # must match the ceph-csi-operator version in the rook-ceph chart
 traefik:
   enable: true
   # renovate: datasource=helm depName=traefik registryUrl=https://traefik.github.io/charts
