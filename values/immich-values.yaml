@@ -3,7 +3,7 @@ controllers:
     containers:
       main:
         image:
-          tag: v3.2.4
+          tag: v3.4.3
         env:
           DB_HOSTNAME: immich-database-rw
           DB_PORT: "5432"
