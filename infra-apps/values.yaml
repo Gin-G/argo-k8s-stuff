@@ -11,7 +11,7 @@ spec:
 "argo-rollouts":
   enable: true
   # renovate: datasource=helm depName=argo-rollouts registryUrl=https://argoproj.github.io/argo-helm
-  targetRevision: 2.40.5
+  targetRevision: 2.44.2
 backups:
   # Nightly database dumps and the ssd1 -> ssd2 mirror, both on gingmachine.
   # Plain manifests. See manifests/backups/README.md.
