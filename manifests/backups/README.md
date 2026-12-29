@@ -4,14 +4,13 @@ Five nightly jobs (Mountain time):
 
 | Job | When | What |
 |---|---|---|
-| `db-backup` | 2:30 AM | Dumps ten app databases, OpenBao and public-pool's own OpenBao to `/mnt/ssd2/backups/<date>/`, keeps 3 days |
+| `db-backup` | 2:30 AM | Dumps nine app databases, OpenBao and public-pool's own OpenBao to `/mnt/ssd2/backups/<date>/`, keeps 3 days |
 | `app-files-backup` | 2:45 AM | Settings and files that live only in Ceph (Home Assistant, Matter, Audiobookshelf, Jellyfin, mvderby, ntfy, NickKnows, RateTheSlopes packs). Archives go in the dated folder, bigger folders in `/mnt/ssd2/backups/app-files/` |
 | `immich-uploads-backup` | 3:00 AM | Copies photos uploaded to Immich to `/mnt/ssd2/backups/immich-uploads/`, never deletes. Runs in the `immich` namespace |
 | `ssd-mirror` | 3:30 AM | Copies new and changed files from `/mnt/ssd1` to `/mnt/ssd2`, never deletes |
 | `gingworker-copy` | 5:00 AM | Copies `/mnt/ssd2` to `~gin-g/gingmachine-backup/` on gingworker. Deleted and replaced files are kept 30 days |
 
-Not backed up: `nfl-api` (can be rebuilt). `ideabrd` can go once it no longer
-uses Postgres.
+Not backed up: `nfl-api` (can be rebuilt) and `ideabrd` (its data is a git repo).
 
 Also not backed up: caches, Redis, Jellyfin's downloaded artwork, and
 `/mnt/ssd2/db-archive` and `backups/k3s-recovery`, which only root can read.
