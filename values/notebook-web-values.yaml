@@ -9,13 +9,30 @@ ingress:
     - secretName: notebooks-tls
       hosts:
         - notebooks.nickknows.net
+# Only notebooks that ran without errors in their session image, under the
+# session limits (checked 2026-12-29). The rest of these repos needs NCAR file
+# systems, sliders (not supported yet), or far longer than a visitor will wait.
 notebooks:
-  - name: "CESM-LENS"
+  - name: "Sonar Echograms from NOAA"
+    repo: "https://github.com/NicholasCote/osdf-examples-ncote.git"
+    ref: "main"
+    path: "notebooks/ndc_workflows/sonar_ai.ipynb"
+    description: "Plot echograms from NOAA sonar data on AWS, read through OSDF"
+    tags: ["python", "sonar", "data-access"]
+
+  - name: "CMIP6 Data from AWS"
+    repo: "https://github.com/NicholasCote/osdf-examples-ncote.git"
+    ref: "main"
+    path: "notebooks/simple_aws_example.ipynb"
+    description: "A simple example of downloading CMIP6 climate data from AWS Open Data"
+    tags: ["python", "climate", "data-access"]
+
+  - name: "CESM LENS Catalogs"
     repo: "https://github.com/ProjectPythia/cesm-lens-aws-cookbook.git"
     ref: "main"
-    path: "notebooks"
-    description: "Exploratory analysis of global surface temperature datasets"
-    tags: ["python", "climate", "pandas"]
+    path: "notebooks/foundations/enhanced-catalog.ipynb"
+    description: "Project Pythia: compare Intake-ESM catalogs of the CESM Large Ensemble on AWS"
+    tags: ["python", "climate", "intake"]
     resources:
       limits:
         cpu: "2"
@@ -23,20 +40,6 @@ notebooks:
       requests:
         cpu: "500m"
         memory: "1Gi"
-
-  - name: "Machine Learning Basics"
-    repo: "https://github.com/Unidata/supervised-ml-readiness.git"
-    ref: "main"
-    path: "02_MachineLearningApplications/MachineLearningApplications.ipynb"
-    description: "Introduction to scikit-learn: classification, regression, and evaluation"
-    tags: ["python", "machine-learning", "scikit-learn"]
-
-  - name: "GDEX OSDF Examples"
-    repo: https://github.com/NicholasCote/osdf-examples-ncote.git
-    ref: "main"
-    path: notebooks
-    description: "Examples on accessing GDEX datasets via OSDF"
-    tags: ["python", "data-access"]
 
 # Built by the "Session images" workflow in Gin-G/notebook-web. Run it after
 # changing the list above. The package must be public.

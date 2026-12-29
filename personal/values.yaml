@@ -32,9 +32,7 @@ home-assistant:
     repoURL: https://github.com/Gin-G/NickKnows
     targetRevision: main
 "notebook-web":
-  # Off: anyone could run code in the cluster. See the security to-dos in its
-  # IDEA.md before turning it back on.
-  enable: false
+  enable: true
   source:
     repoURL: https://github.com/Gin-G/notebook-web
     targetRevision: main
