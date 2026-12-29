@@ -14,7 +14,6 @@ notebooks:
     repo: "https://github.com/ProjectPythia/cesm-lens-aws-cookbook.git"
     ref: "main"
     path: "notebooks"
-    envFile: "environment.yml"  # explicit conda env; omit to auto-discover
     description: "Exploratory analysis of global surface temperature datasets"
     tags: ["python", "climate", "pandas"]
     resources:
@@ -29,7 +28,6 @@ notebooks:
     repo: "https://github.com/Unidata/supervised-ml-readiness.git"
     ref: "main"
     path: "02_MachineLearningApplications/MachineLearningApplications.ipynb"
-    envFile: "environment.yml"  # explicit conda env; omit to auto-discover
     description: "Introduction to scikit-learn: classification, regression, and evaluation"
     tags: ["python", "machine-learning", "scikit-learn"]
 
@@ -37,12 +35,17 @@ notebooks:
     repo: https://github.com/NicholasCote/osdf-examples-ncote.git
     ref: "main"
     path: notebooks
-    envFile: ""
     description: "Examples on accessing GDEX datasets via OSDF"
     tags: ["python", "data-access"]
 
-build:
-  enabled: true
-  registry: ghcr.io/gin-g/notebook-web/sessions
-  pushSecretName: ghcr-api   # ExternalSecret → OpenBao ghcr/ → key: api (PAT with write:packages)
-  pullSecretName: ""          # leave empty if ghcr.io packages are set to public
+# Built by the "Session images" workflow in Gin-G/notebook-web. Run it after
+# changing the list above. The package must be public.
+sessionImages:
+  repository: ghcr.io/gin-g/notebook-web/session
+
+sessionDefaults:
+  # The only node with memory to spare; images are several GB.
+  nodeSelector:
+    kubernetes.io/hostname: gingmachine
+  # Set by Cloudflare, which everyone comes through.
+  clientIpHeader: CF-Connecting-IP
