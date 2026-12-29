@@ -33,6 +33,9 @@ notebooks:
     path: "notebooks/foundations/enhanced-catalog.ipynb"
     description: "Project Pythia: compare Intake-ESM catalogs of the CESM Large Ensemble on AWS"
     tags: ["python", "climate", "intake"]
+    # Its polars library needs AVX2, which gingmachine's CPU doesn't have.
+    nodeSelector:
+      kubernetes.io/hostname: ging-laptop.nick-knows.net
     resources:
       limits:
         cpu: "2"
