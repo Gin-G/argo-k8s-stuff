@@ -11,7 +11,7 @@ ingress:
         - notebooks.nickknows.net
 # Only notebooks that ran without errors in their session image, under the
 # session limits (checked 2026-12-29). The rest of these repos needs NCAR file
-# systems, sliders (not supported yet), or far longer than a visitor will wait.
+# systems, or far longer than a visitor will wait.
 notebooks:
   - name: "Sonar Echograms from NOAA"
     repo: "https://github.com/NicholasCote/osdf-examples-ncote.git"
@@ -43,6 +43,26 @@ notebooks:
       requests:
         cpu: "500m"
         memory: "1Gi"
+
+  - name: "Machine Learning: Rain or Snow"
+    repo: "https://github.com/Unidata/supervised-ml-readiness.git"
+    ref: "main"
+    path: "02_MachineLearningApplications/MachineLearningApplications.ipynb"
+    description: "NSF Unidata: choose the data, train a model and see how well it tells rain from snow"
+    tags: ["python", "machine-learning", "weather", "interactive"]
+    python: "3.12"
+    # Later cells wait for the visitor to use a slider or button.
+    interactive: true
+
+  - name: "Machine Learning: Mountain Weather"
+    repo: "https://github.com/Unidata/supervised-ml-readiness.git"
+    ref: "main"
+    path: "03_MachineLearningAnalysis/MachineLearningAnalysis_WNCECONetStations_Module3.ipynb"
+    description: "NSF Unidata: predict the weather on Mt. Mitchell from the stations around it"
+    tags: ["python", "machine-learning", "weather", "interactive"]
+    python: "3.12"
+    # Later cells wait for the visitor to use a slider or button.
+    interactive: true
 
 # Built by the "Session images" workflow in Gin-G/notebook-web. Run it after
 # changing the list above. The package must be public.
